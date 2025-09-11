@@ -1,0 +1,58 @@
+# Compiled class files
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# SBT
+target/
+project/target/
+project/project/
+.bsp/
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+.npm
+.env
+.env.local
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Docker
+.docker/
+
+# Kubernetes secrets
+k8s/secrets/
+
+# Environment variables
+.env.prod
+.env.staging
+
+# Generated files
+dist/
+build/
