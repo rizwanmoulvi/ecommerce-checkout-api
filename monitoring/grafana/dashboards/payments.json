@@ -1,0 +1,164 @@
+{
+  "dashboard": {
+    "title": "Payment Gateway Analytics",
+    "tags": ["payments", "gateway"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Payment Volume by Provider",
+        "type": "piechart",
+        "gridPos": { "x": 0, "y": 0, "w": 8, "h": 8 },
+        "targets": [
+          {
+            "expr": "sum(payment_total) by (provider)",
+            "legendFormat": "{{provider}}"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Payment Success Rate by Provider",
+        "type": "graph",
+        "gridPos": { "x": 8, "y": 0, "w": 16, "h": 8 },
+        "targets": [
+          {
+            "expr": "sum(rate(payment_total{status=\"success\"}[5m])) by (provider) / sum(rate(payment_total[5m])) by (provider) * 100",
+            "legendFormat": "{{provider}}"
+          }
+        ],
+        "yaxes": [
+          { "format": "percent", "min": 0, "max": 100 }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Payment Processing Time",
+        "type": "heatmap",
+        "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+        "targets": [
+          {
+            "expr": "sum(rate(payment_duration_seconds_bucket[5m])) by (le)",
+            "format": "heatmap"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Payment Amount Distribution",
+        "type": "graph",
+        "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, sum(rate(payment_amount_bucket[5m])) by (le))",
+            "legendFormat": "P50"
+          },
+          {
+            "expr": "histogram_quantile(0.90, sum(rate(payment_amount_bucket[5m])) by (le))",
+            "legendFormat": "P90"
+          },
+          {
+            "expr": "histogram_quantile(0.99, sum(rate(payment_amount_bucket[5m])) by (le))",
+            "legendFormat": "P99"
+          }
+        ],
+        "yaxes": [
+          { "format": "currencyUSD" }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Failed Payments by Error Type",
+        "type": "table",
+        "gridPos": { "x": 0, "y": 16, "w": 12, "h": 6 },
+        "targets": [
+          {
+            "expr": "sum(payment_total{status=\"failed\"}) by (error_type, provider)",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": { "Time": true },
+              "indexByName": {},
+              "renameByName": {
+                "error_type": "Error Type",
+                "provider": "Provider",
+                "Value": "Count"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Refund Rate",
+        "type": "stat",
+        "gridPos": { "x": 12, "y": 16, "w": 6, "h": 6 },
+        "targets": [
+          {
+            "expr": "sum(rate(payment_total{status=\"refunded\"}[24h])) / sum(rate(payment_total{status=\"success\"}[24h])) * 100",
+            "legendFormat": "Refund Rate"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 2,
+            "thresholds": {
+              "steps": [
+                { "value": 0, "color": "green" },
+                { "value": 2, "color": "yellow" },
+                { "value": 5, "color": "red" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 7,
+        "title": "Payment Retry Attempts",
+        "type": "graph",
+        "gridPos": { "x": 18, "y": 16, "w": 6, "h": 6 },
+        "targets": [
+          {
+            "expr": "sum(rate(payment_retry_total[5m])) by (attempt)",
+            "legendFormat": "Attempt {{attempt}}"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Stripe Webhook Latency",
+        "type": "graph",
+        "gridPos": { "x": 0, "y": 22, "w": 12, "h": 6 },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(webhook_processing_duration_seconds_bucket{provider=\"stripe\"}[5m])) by (le, event_type))",
+            "legendFormat": "{{event_type}}"
+          }
+        ],
+        "yaxes": [
+          { "format": "s", "label": "Latency" }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "PayPal Order Status",
+        "type": "piechart",
+        "gridPos": { "x": 12, "y": 22, "w": 12, "h": 6 },
+        "targets": [
+          {
+            "expr": "sum(paypal_order_status_total) by (status)",
+            "legendFormat": "{{status}}"
+          }
+        ]
+      }
+    ],
+    "refresh": "30s",
+    "time": { "from": "now-6h", "to": "now" }
+  }
+}
