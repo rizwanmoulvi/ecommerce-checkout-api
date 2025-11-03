@@ -1,0 +1,37 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'ecommerce-checkout'
+    environment: 'production'
+
+scrape_configs:
+  - job_name: 'checkout-service'
+    static_configs:
+      - targets: ['checkout-service:8080']
+    metrics_path: '/actuator/prometheus'
+
+  - job_name: 'payment-gateway'
+    static_configs:
+      - targets: ['payment-gateway:3000']
+    metrics_path: '/metrics'
+
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+rule_files:
+  - 'alerts.yml'
