@@ -1,0 +1,7 @@
+{
+  "provider": "stripe",
+  "amount": 109.97,
+  "currency": "usd",
+  "orderId": "order-123",
+  "paymentMethod": "pm_card_visa"
+}
